@@ -1,5 +1,5 @@
 import db from "../../database/database.js"
-import {Post} from "../../types/post.types.js"
+import { Post } from "../../types/post.types.js"
 
 
 // Get posts by user
@@ -27,7 +27,7 @@ function getUserId(username: string): Promise<number> {
     );
   });
 }
-  
+
 
 export const getPostByUser = (username: string): Promise<Post[]> => {
   return new Promise((resolve, reject) => {
@@ -36,7 +36,7 @@ export const getPostByUser = (username: string): Promise<Post[]> => {
         db.all(
           `
           SELECT * FROM posts
-          WHERE id = ?
+          WHERE user_id = ?
           `,
           [user_id],
           (err, rows) => {
