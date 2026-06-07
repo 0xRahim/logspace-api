@@ -1,11 +1,18 @@
 import sqlite3 from "sqlite3"
 import { DB_PATH } from "../config/db.config.js"
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const absoluteDbPath = path.resolve(__dirname, "../../", DB_PATH);
 
 sqlite3.verbose();
 
-const db = new sqlite3.Database(DB_PATH, sqlite3.OPEN_READWRITE, (err) => {
+const db = new sqlite3.Database(absoluteDbPath, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE, (err) => {
   if (err) {
-    console.error(err.message);
+    console.error("Database connection error:", err.message);
+  } else {
+    console.log("Connected to database at", absoluteDbPath);
   }
 });
 
@@ -15,7 +22,7 @@ db.serialize(() => {
   db.run(` 
         CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT NOT NULL,
+        username TEXT NOT NULL UNIQUE,
         password TEXT NOT NULL,
         profile_url TEXT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -70,4 +77,3 @@ db.serialize(() => {
 
 })
 export default db;
-

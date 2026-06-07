@@ -1,13 +1,13 @@
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
-import { User,CreateUserInput, AuthRequest} from "../../types/user.types.js"
+import { User, CreateUserInput, AuthRequest } from "../../types/user.types.js"
 import { findUserByEmail, createUser, findUserById } from "./auth.database.js"
 import { JWT_SECRET, JWT_EXPIRES } from "../../config/db.config.js"
 import { Request, Response } from "express"
 
 // Regitser a new user
 export const register = async (req: Request, res: Response) => {
-    try{
+    try {
         const user: CreateUserInput = req.body;
         if (!user.username || !user.password || !user.profile_url) {
             return res.status(400).json({
@@ -20,13 +20,16 @@ export const register = async (req: Request, res: Response) => {
         if (existingUser) {
             return res.status(400).json({
                 success: false,
-                message: "Email already exists"
+                message: "User already exists"
             });
         }
 
         const hashedPassword = await bcrypt.hash(user.password, 10);
-        const created_user:User = await createUser(user);
-        const token = jwt.sign({id:created_user.id,username:created_user.username},JWT_SECRET,{expiresIn:JWT_EXPIRES});
+        const created_user: User = await createUser({
+            ...user,
+            password: hashedPassword
+        });
+        const token = jwt.sign({ id: created_user.id, username: created_user.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES });
         res.status(201).json({
             success: true,
             message: "User registered successfully",
@@ -39,7 +42,7 @@ export const register = async (req: Request, res: Response) => {
         });
     }
 
-    catch(err:any){
+    catch (err: any) {
         res.status(500).json({
             success: false,
             message: err.message
@@ -50,7 +53,7 @@ export const register = async (req: Request, res: Response) => {
 
 
 // LOGIN
-export const login = async (req:Request, res:Response) => {
+export const login = async (req: Request, res: Response) => {
     try {
         const { username, password } = req.body;
 
@@ -101,7 +104,7 @@ export const login = async (req:Request, res:Response) => {
             token
         });
 
-    } catch (err:any) {
+    } catch (err: any) {
         res.status(500).json({
             success: false,
             message: err.message
@@ -110,13 +113,13 @@ export const login = async (req:Request, res:Response) => {
 };
 
 // PROFILE
-export const profile = async (req:Request, res:Response) => {
+export const profile = async (req: Request, res: Response) => {
     if (!req.user) {
         return res.status(401).json({
-          success: false,
-          message: "Unauthorized",
+            success: false,
+            message: "Unauthorized",
         });
-      }
+    }
     try {
         const user = await findUserById(req.user.id);
 
@@ -127,14 +130,14 @@ export const profile = async (req:Request, res:Response) => {
             });
         }
 
-        const safeUser:User = user;
+        const safeUser: User = user;
 
         res.status(200).json({
             success: true,
             data: safeUser
         });
 
-    } catch (err:any) {
+    } catch (err: any) {
         res.status(500).json({
             success: false,
             message: err.message

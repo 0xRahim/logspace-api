@@ -5,19 +5,16 @@ export type Post = {
     id:number,
     title:string,
     content:string,
-    categoery:string,
+    category:string,
     user_id:number,
     created_at:Date,
-    parent_thread:string,
-    likes:number
+    parent_thread:string | null,
+    likes:number,
+    tags?: string[]
 }
 
-export type CreatePostInput = Omit<Post, "id" | "createdAt">;
+export type CreatePostInput = Omit<Post, "id" | "created_at" | "likes">;
 
-
-export interface PostParams {
-    id: string;
-}
 
 export interface PostParams extends ParamsDictionary {
     id: string;
