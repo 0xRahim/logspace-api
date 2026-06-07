@@ -37,14 +37,14 @@ db.serialize(() => {
     )`)
 
   db.run(`
-      CREATE TABLE tags (
+      CREATE TABLE IF NOT EXISTS tags (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL UNIQUE
 );
       `)
 
   db.run(`
-        CREATE TABLE post_tags (
+        CREATE TABLE IF NOT EXISTS  post_tags (
     post_id INTEGER NOT NULL,
     tag_id INTEGER NOT NULL,
 
@@ -54,6 +54,18 @@ db.serialize(() => {
     FOREIGN KEY (tag_id) REFERENCES tags(id)
 );
         `)
+
+        db.run(`
+            CREATE TABLE IF NOT EXISTS favorites (
+            user_id INTEGER NOT NULL,
+            post_id INTEGER NOT NULL,
+            PRIMARY KEY (user_id, post_id),
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (post_id) REFERENCES posts(id)
+        )
+          `)
+
+
 
 
 })
