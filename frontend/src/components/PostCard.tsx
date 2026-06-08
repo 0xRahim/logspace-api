@@ -7,19 +7,21 @@ interface PostCardProps {
 }
 
 export default function PostCard({ post }: PostCardProps) {
+  const displayName = post.username || `User ${post.user_id}`;
+
   return (
     <div className="bento-card hover:border-primary/50 transition-colors">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-full bg-secondary overflow-hidden border border-border">
             <img
-              src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${post.user_id}`}
+              src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}`}
               alt="Avatar"
             />
           </div>
           <div>
-            <Link href={`/users/${post.user_id}`} className="text-sm font-bold hover:text-primary transition-colors">
-              User {post.user_id}
+            <Link href={`/users/${displayName}`} className="text-sm font-bold hover:text-primary transition-colors">
+              {displayName}
             </Link>
             <p className="text-[10px] text-muted-foreground uppercase font-medium">
               {new Date(post.created_at).toLocaleDateString()}
@@ -36,7 +38,7 @@ export default function PostCard({ post }: PostCardProps) {
           {post.title}
         </h2>
         <div className="text-muted-foreground text-sm line-clamp-2 leading-relaxed">
-          {post.content}
+          {post.content.replace(/!\[.*\]\(.*\)/g, '[Image]').replace(/https?:\/\/\S+/g, '[Link]')}
         </div>
       </Link>
 

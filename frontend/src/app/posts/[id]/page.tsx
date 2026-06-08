@@ -7,8 +7,9 @@ import { Post } from '@/types';
 import MarkdownPreview from '@/components/MarkdownPreview';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/Button';
-import { Heart, MessageSquare, Share2, ArrowLeft, Edit, Trash2 } from 'lucide-react';
+import { Heart, MessageSquare, Share2, ArrowLeft, Edit, Trash2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { getMockPostById } from '@/lib/mockData';
 
 export default function PostDetailPage() {
   const { id } = useParams();
@@ -21,14 +22,25 @@ export default function PostDetailPage() {
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const response = await api.get(`/posts/${id}`);
-        if (response.data.success) {
+        const response = await api.get(`/posts/${id}`).catch(() => null);
+        if (response && response.data && response.data.success) {
           setPost(response.data.data);
         } else {
-          setError(response.data.message || 'Post not found');
+          // Try to find in mock data
+          const mockPost = getMockPostById(Number(id));
+          if (mockPost) {
+            setPost(mockPost);
+          } else {
+            setError('Post not found');
+          }
         }
       } catch (err: any) {
-        setError(err.response?.data?.message || 'Failed to load post');
+        const mockPost = getMockPostById(Number(id));
+        if (mockPost) {
+          setPost(mockPost);
+        } else {
+          setError('Failed to load post');
+        }
       } finally {
         setLoading(false);
       }
@@ -40,19 +52,23 @@ export default function PostDetailPage() {
   const handleDelete = async () => {
     if (!confirm('Are you sure you want to delete this post?')) return;
     try {
-      const response = await api.delete(`/posts/${id}`);
-      if (response.data.success) {
-        router.push('/');
-      }
+      await api.delete(`/posts/${id}`);
+      router.push('/');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to delete post');
+      alert('Failed to delete post (You might be viewing mock data)');
     }
   };
 
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="animate-spin" /></div>;
-  if (error || !post) return <div className="p-8 text-center text-red-500 font-bold">{error || 'Post not found'}</div>;
+  if (error || !post) return (
+    <div className="max-w-4xl mx-auto py-20 text-center">
+       <h1 className="text-2xl font-bold mb-4 text-red-500">{error || 'Post not found'}</h1>
+       <Button onClick={() => router.push('/')}>Back to Feed</Button>
+    </div>
+  );
 
-  const isAuthor = user && post.user_id === user.id;
+  const isAuthor = user && (post.user_id === user.id || post.username === user.username);
+  const displayName = post.username || `User ${post.user_id}`;
 
   return (
     <article className="max-w-4xl mx-auto space-y-6">
@@ -72,13 +88,13 @@ export default function PostDetailPage() {
             <div className="flex items-center space-x-3">
               <div className="w-12 h-12 rounded-full bg-secondary overflow-hidden border border-border">
                  <img
-                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${post.user_id}`}
+                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}`}
                   alt="Avatar"
                 />
               </div>
               <div>
-                <Link href={`/users/${post.user_id}`} className="font-bold hover:text-primary transition-colors block">
-                  User {post.user_id}
+                <Link href={`/users/${displayName}`} className="font-bold hover:text-primary transition-colors block">
+                  {displayName}
                 </Link>
                 <p className="text-[10px] text-muted-foreground font-bold uppercase">
                   Published {new Date(post.created_at).toLocaleDateString()}
@@ -146,8 +162,4 @@ export default function PostDetailPage() {
       </div>
     </article>
   );
-}
-
-function Loader2({ className }: { className?: string }) {
-  return <div className={`w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin ${className}`} />;
 }

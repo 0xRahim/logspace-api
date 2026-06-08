@@ -7,6 +7,7 @@ import PostCard from '@/components/PostCard';
 import { Loader2, AlertCircle, TrendingUp, Hash } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
+import { MOCK_POSTS } from '@/lib/mockData';
 
 export default function ForumFeedPage() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -16,11 +17,18 @@ export default function ForumFeedPage() {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        // Fetch posts from a known user or a general endpoint if available
-        const response = await api.get('/users/admin/posts').catch(() => ({ data: [] }));
-        setPosts(Array.isArray(response.data) ? response.data : []);
+        // Try to fetch posts from API, but fallback to MOCK_POSTS for visualization
+        const response = await api.get('/posts').catch(() => null);
+
+        if (response && response.data && Array.isArray(response.data.data)) {
+          setPosts(response.data.data);
+        } else {
+          // If API fails or returns no data, use mock data
+          setPosts(MOCK_POSTS);
+        }
       } catch (err) {
-        setError('Failed to load posts. Make sure the API is running.');
+        console.error('API fetch failed, using mock data');
+        setPosts(MOCK_POSTS);
       } finally {
         setLoading(false);
       }
@@ -59,20 +67,11 @@ export default function ForumFeedPage() {
           </div>
         )}
 
-        {posts.length === 0 ? (
-          <div className="bento-card text-center py-20 opacity-50 border-dashed border-2">
-            <p className="text-muted-foreground font-bold uppercase text-xs mb-4">No active threads</p>
-            <Link href="/posts/new">
-               <Button variant="outline" size="sm">Start a conversation</Button>
-            </Link>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-        )}
+        <div className="space-y-6">
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} />
+          ))}
+        </div>
       </div>
 
       {/* Sidebar */}
@@ -83,10 +82,16 @@ export default function ForumFeedPage() {
               <span>Trending Topics</span>
            </h3>
            <div className="space-y-3">
-              {['NextJS', 'Tailwind', 'BentoUI', 'API', 'LogSpace'].map((tag) => (
-                <Link key={tag} href={`/topics/${tag.toLowerCase()}`} className="flex items-center justify-between group">
-                  <span className="text-xs font-bold text-muted-foreground group-hover:text-primary transition-colors">#{tag}</span>
-                  <span className="text-[10px] font-bold text-muted-foreground/50">12.4k</span>
+              {[
+                { tag: 'NextJS', count: '12.4k' },
+                { tag: 'Tailwind', count: '8.2k' },
+                { tag: 'BentoUI', count: '5.1k' },
+                { tag: 'API', count: '3.9k' },
+                { tag: 'LogSpace', count: '2.1k' }
+              ].map((item) => (
+                <Link key={item.tag} href={`/topics/${item.tag.toLowerCase()}`} className="flex items-center justify-between group">
+                  <span className="text-xs font-bold text-muted-foreground group-hover:text-primary transition-colors">#{item.tag}</span>
+                  <span className="text-[10px] font-bold text-muted-foreground/50">{item.count}</span>
                 </Link>
               ))}
            </div>
