@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/lib/api';
 import Link from 'next/link';
+import { Button } from '@/components/ui/Button';
 
 export default function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -32,51 +33,51 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <div className="w-full max-w-md p-8 space-y-6 bg-card rounded-lg shadow-md border border-border">
-        <h1 className="text-3xl font-bold text-center">Join LogSpace</h1>
-        {error && <div className="p-3 text-sm text-red-500 bg-red-100 rounded">{error}</div>}
+    <div className="flex items-center justify-center min-h-[80vh]">
+      <div className="w-full max-w-md bento-card">
+        <h1 className="text-2xl font-bold tracking-tight mb-2">Create an account</h1>
+        <p className="text-xs text-muted-foreground mb-6 uppercase font-bold">Join the community</p>
+
+        {error && <div className="p-3 mb-6 text-xs text-red-500 bg-red-500/10 border border-red-500/20 rounded-md font-bold">{error}</div>}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium">Username</label>
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">Username</label>
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full p-2 mt-1 border rounded bg-background border-border"
+              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium">Password</label>
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">Password</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-2 mt-1 border rounded bg-background border-border"
+              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium">Profile Image URL (optional)</label>
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">Profile Image URL (optional)</label>
             <input
               type="text"
               value={profileUrl}
               onChange={(e) => setProfileUrl(e.target.value)}
-              className="w-full p-2 mt-1 border rounded bg-background border-border"
+              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
               placeholder="https://..."
             />
           </div>
-          <button
-            type="submit"
-            className="w-full p-2 text-white bg-green-600 rounded hover:bg-green-700 transition"
-          >
-            Register
-          </button>
+          <Button type="submit" className="w-full h-11 font-bold">
+            Create account
+          </Button>
         </form>
-        <p className="text-center text-sm">
+        <p className="mt-6 text-center text-xs text-muted-foreground font-medium">
           Already have an account?{' '}
-          <Link href="/login" className="text-blue-600 hover:underline">
+          <Link href="/login" className="text-primary hover:underline font-bold">
             Login
           </Link>
         </p>
