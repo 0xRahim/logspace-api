@@ -1,0 +1,6 @@
+node_modules/
+uploads/
+logspace.db
+.env
+*.db-shm
+*.db-wal
